@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "openocd-python"
-version = "2025.02.12"
+version = "2026.02.12"
 description = "Typed, async-first Python bindings for the full OpenOCD command surface"
 readme = "README.md"
 license = "MIT"
@@ -41,8 +41,8 @@ dev = [
 openocd-python = "openocd.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/ryanmalloy/openocd-python"
-Issues = "https://github.com/ryanmalloy/openocd-python/issues"
+Homepage = "https://git.supported.systems/ryan/openocd-python"
+Issues = "https://git.supported.systems/ryan/openocd-python/issues"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/openocd"]
