@@ -127,7 +127,7 @@ class BitField:
     description: str
 
 
-@dataclass
+@dataclass(frozen=True)
 class DecodedRegister:
     """A register value decoded into named bitfields via SVD."""
 

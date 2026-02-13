@@ -19,6 +19,7 @@ log = logging.getLogger(__name__)
 
 PROMPT = b"> "
 DEFAULT_TIMEOUT = 10.0
+MAX_RESPONSE_SIZE = 10 * 1024 * 1024  # 10 MB
 
 
 class TelnetConnection(Connection):
@@ -90,6 +91,10 @@ class TelnetConnection(Connection):
             if not chunk:
                 raise ConnectionError("OpenOCD closed the connection")
             buf.extend(chunk)
+            if len(buf) > MAX_RESPONSE_SIZE:
+                raise ConnectionError(
+                    f"Response exceeded {MAX_RESPONSE_SIZE} bytes without prompt"
+                )
             if buf.endswith(PROMPT):
                 return bytes(buf[: -len(PROMPT)])
 

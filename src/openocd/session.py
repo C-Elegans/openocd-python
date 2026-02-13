@@ -74,8 +74,12 @@ class Session:
         )
         await proc.wait_ready(timeout=timeout)
 
-        conn = TclRpcConnection(timeout=timeout)
-        await conn.connect("localhost", tcl_port)
+        try:
+            conn = TclRpcConnection(timeout=timeout)
+            await conn.connect("localhost", tcl_port)
+        except Exception:
+            await proc.stop()
+            raise
 
         return cls(connection=conn, process=proc)
 
@@ -229,6 +233,13 @@ class SyncSession:
     def __init__(self, session: Session, loop: asyncio.AbstractEventLoop) -> None:
         self._session = session
         self._loop = loop
+        self._target: SyncTarget | None = None
+        self._memory: SyncMemory | None = None
+        self._registers: SyncRegisters | None = None
+        self._flash: SyncFlash | None = None
+        self._jtag: SyncJTAGController | None = None
+        self._breakpoints: SyncBreakpointManager | None = None
+        self._svd: SyncSVDManager | None = None
 
     def __enter__(self) -> SyncSession:
         return self
@@ -241,38 +252,52 @@ class SyncSession:
 
     @property
     def target(self) -> SyncTarget:
-        from openocd.target import SyncTarget
-        return SyncTarget(self._session.target, self._loop)
+        if self._target is None:
+            from openocd.target import SyncTarget
+            self._target = SyncTarget(self._session.target, self._loop)
+        return self._target
 
     @property
     def memory(self) -> SyncMemory:
-        from openocd.memory import SyncMemory
-        return SyncMemory(self._session.memory, self._loop)
+        if self._memory is None:
+            from openocd.memory import SyncMemory
+            self._memory = SyncMemory(self._session.memory, self._loop)
+        return self._memory
 
     @property
     def registers(self) -> SyncRegisters:
-        from openocd.registers import SyncRegisters
-        return SyncRegisters(self._session.registers, self._loop)
+        if self._registers is None:
+            from openocd.registers import SyncRegisters
+            self._registers = SyncRegisters(self._session.registers, self._loop)
+        return self._registers
 
     @property
     def flash(self) -> SyncFlash:
-        from openocd.flash import SyncFlash
-        return SyncFlash(self._session.flash, self._loop)
+        if self._flash is None:
+            from openocd.flash import SyncFlash
+            self._flash = SyncFlash(self._session.flash, self._loop)
+        return self._flash
 
     @property
     def jtag(self) -> SyncJTAGController:
-        from openocd.jtag import SyncJTAGController
-        return SyncJTAGController(self._session.jtag, self._loop)
+        if self._jtag is None:
+            from openocd.jtag import SyncJTAGController
+            self._jtag = SyncJTAGController(self._session.jtag, self._loop)
+        return self._jtag
 
     @property
     def breakpoints(self) -> SyncBreakpointManager:
-        from openocd.breakpoints import SyncBreakpointManager
-        return SyncBreakpointManager(self._session.breakpoints, self._loop)
+        if self._breakpoints is None:
+            from openocd.breakpoints import SyncBreakpointManager
+            self._breakpoints = SyncBreakpointManager(self._session.breakpoints, self._loop)
+        return self._breakpoints
 
     @property
     def svd(self) -> SyncSVDManager:
-        from openocd.svd import SyncSVDManager
-        return SyncSVDManager(self._session.svd, self._loop)
+        if self._svd is None:
+            from openocd.svd import SyncSVDManager
+            self._svd = SyncSVDManager(self._session.svd, self._loop)
+        return self._svd
 
 
 # ======================================================================
@@ -280,16 +305,20 @@ class SyncSession:
 # ======================================================================
 
 def _get_or_create_loop() -> asyncio.AbstractEventLoop:
-    """Get the running event loop, or create a new one if there isn't one."""
+    """Get or create an event loop for synchronous usage.
+
+    Raises RuntimeError if called from within an already-running async
+    context (where ``run_until_complete`` would deadlock).
+    """
     try:
-        loop = asyncio.get_running_loop()
-        # If we're already in an async context we can't use run_until_complete
+        asyncio.get_running_loop()
+    except RuntimeError:
+        pass  # No running loop — this is the expected path for sync usage
+    else:
         raise RuntimeError(
             "Cannot use sync API from an async context. "
             "Use the async Session.start()/connect() instead."
         )
-    except RuntimeError:
-        pass
     try:
         loop = asyncio.get_event_loop()
         if loop.is_closed():

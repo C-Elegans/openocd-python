@@ -48,5 +48,5 @@ async def xsvf(conn: Connection, tap: str, path: Path) -> None:
 
 
 def _check_error(response: str, command: str) -> None:
-    if "Error" in response or "error" in response.split("\n")[0]:
+    if "error" in response.lower():
         raise JTAGError(f"{command} failed: {response.strip()}")

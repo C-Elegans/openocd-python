@@ -32,7 +32,7 @@ _CHAIN_ROW_RE = re.compile(
 async def scan_chain(conn: Connection) -> list[TAPInfo]:
     """Query the JTAG scan chain and return a list of discovered TAPs."""
     resp = await conn.send("scan_chain")
-    if "Error" in resp:
+    if "error" in resp.lower():
         raise JTAGError(f"scan_chain failed: {resp.strip()}")
     return _parse_scan_chain(resp)
 
@@ -57,7 +57,7 @@ async def new_tap(
     if expected_id is not None:
         parts.extend(["-expected-id", f"0x{expected_id:08x}"])
     resp = await conn.send(" ".join(parts))
-    if "Error" in resp:
+    if "error" in resp.lower():
         raise JTAGError(f"newtap failed: {resp.strip()}")
 
 

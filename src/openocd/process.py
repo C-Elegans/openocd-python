@@ -40,7 +40,7 @@ class OpenOCDProcess:
 
     async def start(
         self,
-        config: str,
+        config: str | list[str],
         extra_args: list[str] | None = None,
         tcl_port: int = DEFAULT_TCL_PORT,
         openocd_bin: str | None = None,
@@ -48,9 +48,10 @@ class OpenOCDProcess:
         """Start OpenOCD with the given configuration.
 
         Args:
-            config: Config file path or inline ``-f`` / ``-c`` arguments.
-                    Multiple files can be separated by spaces with ``-f`` prefixes,
-                    e.g. ``"interface/cmsis-dap.cfg -f target/stm32f1x.cfg"``.
+            config: Config file path, inline ``-f`` / ``-c`` arguments string,
+                    or a list of arguments (preferred for paths with spaces).
+                    String form: ``"interface/cmsis-dap.cfg -f target/stm32f1x.cfg"``
+                    List form: ``["-f", "my config/board.cfg", "-f", "target/stm32f1x.cfg"]``
             extra_args: Additional CLI arguments.
             tcl_port: TCL RPC port (default 6666).
             openocd_bin: Path to OpenOCD binary (auto-detected if None).
@@ -63,17 +64,27 @@ class OpenOCDProcess:
             )
 
         args = [binary]
-        # Parse the config string — support both bare paths and -f/-c flags
-        config_parts = config.split()
-        i = 0
-        while i < len(config_parts):
-            part = config_parts[i]
-            if part in ("-f", "-c"):
-                args.extend([part, config_parts[i + 1]])
-                i += 2
-            else:
-                args.extend(["-f", part])
-                i += 1
+
+        # Accept either a pre-split list or a string to parse
+        if isinstance(config, list):
+            args.extend(config)
+        else:
+            config_parts = config.split()
+            if not config_parts:
+                raise ProcessError("Empty config string")
+            i = 0
+            while i < len(config_parts):
+                part = config_parts[i]
+                if part in ("-f", "-c"):
+                    if i + 1 >= len(config_parts):
+                        raise ProcessError(
+                            f"Config flag '{part}' requires an argument"
+                        )
+                    args.extend([part, config_parts[i + 1]])
+                    i += 2
+                else:
+                    args.extend(["-f", part])
+                    i += 1
 
         args.extend(["-c", f"tcl_port {tcl_port}"])
 
@@ -84,7 +95,7 @@ class OpenOCDProcess:
         try:
             self._proc = await asyncio.create_subprocess_exec(
                 *args,
-                stdout=asyncio.subprocess.PIPE,
+                stdout=asyncio.subprocess.DEVNULL,
                 stderr=asyncio.subprocess.PIPE,
             )
         except FileNotFoundError as exc:

@@ -51,7 +51,7 @@ class SVDManager:
         Raises:
             SVDError: If the file is missing or unparseable.
         """
-        self._parser.load(svd_path)
+        await asyncio.to_thread(self._parser.load, svd_path)
 
     def list_peripherals(self) -> list[str]:
         """Return sorted peripheral names from the loaded SVD.

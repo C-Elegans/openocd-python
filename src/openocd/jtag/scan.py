@@ -54,5 +54,5 @@ async def runtest(conn: Connection, cycles: int) -> None:
 
 def _check_error(response: str, command: str) -> None:
     """Raise JTAGError if OpenOCD reported an error."""
-    if "Error" in response or "error" in response.split("\n")[0]:
+    if "error" in response.lower():
         raise JTAGError(f"{command} failed: {response.strip()}")

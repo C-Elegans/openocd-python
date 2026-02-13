@@ -124,7 +124,14 @@ class RTTManager:
         Raises:
             OpenOCDError: If the write command fails.
         """
-        cmd = f'rtt channelwrite {channel} "{data}"'
+        # Escape TCL special characters to prevent injection
+        escaped = (
+            data.replace("\\", "\\\\")
+            .replace('"', '\\"')
+            .replace("[", "\\[")
+            .replace("$", "\\$")
+        )
+        cmd = f'rtt channelwrite {channel} "{escaped}"'
         response = await self._conn.send(cmd)
         _check_rtt_response(response, cmd)
 
