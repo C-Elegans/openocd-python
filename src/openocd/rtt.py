@@ -126,10 +126,7 @@ class RTTManager:
         """
         # Escape TCL special characters to prevent injection
         escaped = (
-            data.replace("\\", "\\\\")
-            .replace('"', '\\"')
-            .replace("[", "\\[")
-            .replace("$", "\\$")
+            data.replace("\\", "\\\\").replace('"', '\\"').replace("[", "\\[").replace("$", "\\$")
         )
         cmd = f'rtt channelwrite {channel} "{escaped}"'
         response = await self._conn.send(cmd)
@@ -149,9 +146,7 @@ class SyncRTTManager:
         size: int,
         id_string: str = "SEGGER RTT",
     ) -> None:
-        self._loop.run_until_complete(
-            self._manager.setup(address, size, id_string)
-        )
+        self._loop.run_until_complete(self._manager.setup(address, size, id_string))
 
     def start(self) -> None:
         self._loop.run_until_complete(self._manager.start())
@@ -172,6 +167,7 @@ class SyncRTTManager:
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def _check_rtt_response(response: str, command: str) -> None:
     """Raise on error responses from RTT commands."""

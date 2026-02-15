@@ -92,9 +92,7 @@ class TelnetConnection(Connection):
                 raise ConnectionError("OpenOCD closed the connection")
             buf.extend(chunk)
             if len(buf) > MAX_RESPONSE_SIZE:
-                raise ConnectionError(
-                    f"Response exceeded {MAX_RESPONSE_SIZE} bytes without prompt"
-                )
+                raise ConnectionError(f"Response exceeded {MAX_RESPONSE_SIZE} bytes without prompt")
             if buf.endswith(PROMPT):
                 return bytes(buf[: -len(PROMPT)])
 

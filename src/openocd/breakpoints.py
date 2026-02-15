@@ -203,6 +203,7 @@ class BreakpointManager:
 # Sync wrapper
 # ======================================================================
 
+
 class SyncBreakpointManager:
     """Synchronous wrapper around BreakpointManager."""
 

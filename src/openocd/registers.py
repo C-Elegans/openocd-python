@@ -17,20 +17,18 @@ from openocd.types import Register
 log = logging.getLogger(__name__)
 
 # Matches "reg <name>" output: "pc (/32): 0x08001234"
-_REG_VALUE_RE = re.compile(
-    r"(\S+)\s+\(/(\d+)\):\s*(0x[0-9a-fA-F]+)"
-)
+_REG_VALUE_RE = re.compile(r"(\S+)\s+\(/(\d+)\):\s*(0x[0-9a-fA-F]+)")
 
 # Matches a row in "reg" (list all) output.
 # Typical formats:
 #   "(0) r0 (/32): 0x00000000"
 #   "(123) xPSR (/32): 0x61000000 (dirty)"
 _REG_LIST_RE = re.compile(
-    r"\((\d+)\)\s+"        # register number
-    r"(\S+)\s+"            # register name
-    r"\(/(\d+)\):\s*"      # bit width
-    r"(0x[0-9a-fA-F]+)"   # value
-    r"(?:\s+\(dirty\))?"   # optional dirty flag
+    r"\((\d+)\)\s+"  # register number
+    r"(\S+)\s+"  # register name
+    r"\(/(\d+)\):\s*"  # bit width
+    r"(0x[0-9a-fA-F]+)"  # value
+    r"(?:\s+\(dirty\))?"  # optional dirty flag
 )
 
 
@@ -149,9 +147,7 @@ class Registers:
         """
         lower = resp.lower()
         if "not halted" in lower or "target not halted" in lower:
-            raise TargetNotHaltedError(
-                "Target must be halted to access registers"
-            )
+            raise TargetNotHaltedError("Target must be halted to access registers")
 
 
 class SyncRegisters:

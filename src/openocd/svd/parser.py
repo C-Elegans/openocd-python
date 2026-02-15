@@ -75,8 +75,7 @@ class SVDParserWrapper:
         periph = self._peripherals.get(name)
         if periph is None:
             raise SVDError(
-                f"Peripheral '{name}' not found. "
-                f"Available: {', '.join(sorted(self._peripherals))}"
+                f"Peripheral '{name}' not found. Available: {', '.join(sorted(self._peripherals))}"
             )
         return periph
 

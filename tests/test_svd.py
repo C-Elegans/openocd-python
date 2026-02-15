@@ -3,6 +3,7 @@
 These tests exercise the bitfield decoder and DecodedRegister formatting
 using synthetic data, without needing an SVD file or a mock server.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -13,6 +14,7 @@ from openocd.svd.decoder import decode_register
 from openocd.types import BitField, DecodedRegister
 
 # -- Fake SVD objects to avoid needing a real .svd file -----------------------
+
 
 @dataclass
 class FakeSVDField:
@@ -41,22 +43,26 @@ def gpioa_odr():
     """A fake GPIOA.ODR register with two bitfields."""
     fields = [
         FakeSVDField(
-            name="ODR0", bit_offset=0, bit_width=1,
+            name="ODR0",
+            bit_offset=0,
+            bit_width=1,
             description="Port output data bit 0",
         ),
         FakeSVDField(
-            name="ODR1", bit_offset=1, bit_width=1,
+            name="ODR1",
+            bit_offset=1,
+            bit_width=1,
             description="Port output data bit 1",
         ),
         FakeSVDField(
-            name="ODR15_2", bit_offset=2, bit_width=14,
+            name="ODR15_2",
+            bit_offset=2,
+            bit_width=14,
             description="Port output data bits 15:2",
         ),
     ]
     register = FakeSVDRegister(name="ODR", address_offset=0x14, fields=fields)
-    peripheral = FakeSVDPeripheral(
-        name="GPIOA", base_address=0x40010800, registers=[register]
-    )
+    peripheral = FakeSVDPeripheral(name="GPIOA", base_address=0x40010800, registers=[register])
     return peripheral, register
 
 
@@ -68,27 +74,33 @@ def usart_cr1():
         FakeSVDField(name="RE", bit_offset=2, bit_width=1, description="Receiver enable"),
         FakeSVDField(name="TE", bit_offset=3, bit_width=1, description="Transmitter enable"),
         FakeSVDField(
-            name="RXNEIE", bit_offset=5, bit_width=1,
+            name="RXNEIE",
+            bit_offset=5,
+            bit_width=1,
             description="RXNE interrupt enable",
         ),
         FakeSVDField(
-            name="TCIE", bit_offset=6, bit_width=1,
+            name="TCIE",
+            bit_offset=6,
+            bit_width=1,
             description="Transmission complete IE",
         ),
         FakeSVDField(
-            name="TXEIE", bit_offset=7, bit_width=1,
+            name="TXEIE",
+            bit_offset=7,
+            bit_width=1,
             description="TXE interrupt enable",
         ),
         FakeSVDField(name="M", bit_offset=12, bit_width=1, description="Word length"),
         FakeSVDField(
-            name="OVER8", bit_offset=15, bit_width=1,
+            name="OVER8",
+            bit_offset=15,
+            bit_width=1,
             description="Oversampling mode",
         ),
     ]
     register = FakeSVDRegister(name="CR1", address_offset=0x0C, fields=fields)
-    peripheral = FakeSVDPeripheral(
-        name="USART1", base_address=0x40013800, registers=[register]
-    )
+    peripheral = FakeSVDPeripheral(name="USART1", base_address=0x40013800, registers=[register])
     return peripheral, register
 
 

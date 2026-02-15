@@ -1,4 +1,5 @@
 """Tests for the Registers subsystem."""
+
 from __future__ import annotations
 
 from openocd.types import Register

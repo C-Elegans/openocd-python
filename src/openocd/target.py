@@ -20,12 +20,12 @@ log = logging.getLogger(__name__)
 # Matches a target row from "targets" output, e.g.:
 #   " 0* stm32f1x.cpu       cortex_m   little stm32f1x.cpu       halted"
 _TARGET_ROW_RE = re.compile(
-    r"^\s*\d+\*?\s+"       # index, optional current marker
-    r"(\S+)\s+"            # target name
-    r"\S+\s+"              # type
-    r"\S+\s+"              # endian
-    r"\S+\s+"              # tap name
-    r"(\S+)"               # state
+    r"^\s*\d+\*?\s+"  # index, optional current marker
+    r"(\S+)\s+"  # target name
+    r"\S+\s+"  # type
+    r"\S+\s+"  # endian
+    r"\S+\s+"  # tap name
+    r"(\S+)"  # state
 )
 
 

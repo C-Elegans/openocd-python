@@ -27,12 +27,8 @@ def main() -> None:
         prog="openocd-python",
         description=f"OpenOCD Python bindings v{pkg_version}",
     )
-    parser.add_argument(
-        "--version", action="version", version=f"openocd-python {pkg_version}"
-    )
-    parser.add_argument(
-        "--host", default="localhost", help="OpenOCD host (default: localhost)"
-    )
+    parser.add_argument("--version", action="version", version=f"openocd-python {pkg_version}")
+    parser.add_argument("--host", default="localhost", help="OpenOCD host (default: localhost)")
     parser.add_argument(
         "--port", type=int, default=6666, help="OpenOCD TCL RPC port (default: 6666)"
     )

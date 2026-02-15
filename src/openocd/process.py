@@ -59,9 +59,7 @@ class OpenOCDProcess:
         self._tcl_port = tcl_port
         binary = openocd_bin or shutil.which("openocd")
         if not binary:
-            raise ProcessError(
-                "OpenOCD binary not found. Install it or pass openocd_bin="
-            )
+            raise ProcessError("OpenOCD binary not found. Install it or pass openocd_bin=")
 
         args = [binary]
 
@@ -77,9 +75,7 @@ class OpenOCDProcess:
                 part = config_parts[i]
                 if part in ("-f", "-c"):
                     if i + 1 >= len(config_parts):
-                        raise ProcessError(
-                            f"Config flag '{part}' requires an argument"
-                        )
+                        raise ProcessError(f"Config flag '{part}' requires an argument")
                     args.extend([part, config_parts[i + 1]])
                     i += 2
                 else:
@@ -129,9 +125,7 @@ class OpenOCDProcess:
             except (OSError, TimeoutError):
                 await asyncio.sleep(READY_POLL_INTERVAL)
 
-        raise OpenOCDTimeoutError(
-            f"OpenOCD did not become ready within {timeout}s"
-        )
+        raise OpenOCDTimeoutError(f"OpenOCD did not become ready within {timeout}s")
 
     async def stop(self) -> None:
         """Terminate the OpenOCD process."""

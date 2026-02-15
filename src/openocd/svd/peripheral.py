@@ -173,14 +173,10 @@ class SyncSVDManager:
         return self._manager.list_registers(peripheral)
 
     def read_register(self, peripheral: str, register: str) -> DecodedRegister:
-        return self._loop.run_until_complete(
-            self._manager.read_register(peripheral, register)
-        )
+        return self._loop.run_until_complete(self._manager.read_register(peripheral, register))
 
     def read_peripheral(self, peripheral: str) -> dict[str, DecodedRegister]:
-        return self._loop.run_until_complete(
-            self._manager.read_peripheral(peripheral)
-        )
+        return self._loop.run_until_complete(self._manager.read_peripheral(peripheral))
 
     def decode(self, peripheral: str, register: str, value: int) -> DecodedRegister:
         return self._manager.decode(peripheral, register, value)

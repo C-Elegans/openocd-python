@@ -8,6 +8,7 @@ Each test configures a mock server to return error responses (or
 misbehave at the protocol level) and asserts that the correct
 exception type is raised with a meaningful message.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -289,9 +290,7 @@ class TestMemoryErrors:
 
     async def test_read_u32_target_not_halted(self, error_server, error_conn):
         """read_u32 with 'target not halted' in response raises TargetError."""
-        error_server.add_response(
-            r"^read_memory\s+", "error: target not halted"
-        )
+        error_server.add_response(r"^read_memory\s+", "error: target not halted")
         mem = Memory(error_conn)
 
         with pytest.raises(TargetError, match="read_memory failed"):
@@ -299,9 +298,7 @@ class TestMemoryErrors:
 
     async def test_write_u32_error_response(self, error_server, error_conn):
         """write_u32 with an error response raises TargetError."""
-        error_server.add_response(
-            r"^write_memory\s+", "error: target not halted"
-        )
+        error_server.add_response(r"^write_memory\s+", "error: target not halted")
         mem = Memory(error_conn)
 
         with pytest.raises(TargetError, match="write_memory failed"):
@@ -309,9 +306,7 @@ class TestMemoryErrors:
 
     async def test_read_u32_non_hex_tokens(self, error_server, error_conn):
         """read_memory returning non-hex garbage raises TargetError."""
-        error_server.add_response(
-            r"^read_memory\s+", "not_a_hex_value xyz !!!"
-        )
+        error_server.add_response(r"^read_memory\s+", "not_a_hex_value xyz !!!")
         mem = Memory(error_conn)
 
         with pytest.raises(TargetError, match="Cannot parse read_memory"):
@@ -319,9 +314,7 @@ class TestMemoryErrors:
 
     async def test_read_u8_error_response(self, error_server, error_conn):
         """read_u8 with an error response raises TargetError."""
-        error_server.add_response(
-            r"^read_memory\s+", "error: bus fault during memory read"
-        )
+        error_server.add_response(r"^read_memory\s+", "error: bus fault during memory read")
         mem = Memory(error_conn)
 
         with pytest.raises(TargetError, match="read_memory failed"):
@@ -329,9 +322,7 @@ class TestMemoryErrors:
 
     async def test_write_bytes_error_response(self, error_server, error_conn):
         """write_bytes with an error response raises TargetError."""
-        error_server.add_response(
-            r"^write_memory\s+", "error: write access violation"
-        )
+        error_server.add_response(r"^write_memory\s+", "error: write access violation")
         mem = Memory(error_conn)
 
         with pytest.raises(TargetError, match="write_memory failed"):
@@ -339,9 +330,7 @@ class TestMemoryErrors:
 
     async def test_read_u16_error_response(self, error_server, error_conn):
         """read_u16 with an error response raises TargetError."""
-        error_server.add_response(
-            r"^read_memory\s+", "error: alignment fault"
-        )
+        error_server.add_response(r"^read_memory\s+", "error: alignment fault")
         mem = Memory(error_conn)
 
         with pytest.raises(TargetError, match="read_memory failed"):
@@ -358,9 +347,7 @@ class TestRegisterErrors:
 
     async def test_read_not_halted(self, error_server, error_conn):
         """read('pc') when target is not halted raises TargetNotHaltedError."""
-        error_server.add_response(
-            r"^reg\s+pc$", "target not halted"
-        )
+        error_server.add_response(r"^reg\s+pc$", "target not halted")
         regs = Registers(error_conn)
 
         with pytest.raises(TargetNotHaltedError, match="halted"):
@@ -368,9 +355,7 @@ class TestRegisterErrors:
 
     async def test_read_nonexistent_register(self, error_server, error_conn):
         """read('nonexistent') with unparseable response raises TargetError."""
-        error_server.add_response(
-            r"^reg\s+nonexistent$", "invalid command name \"nonexistent\""
-        )
+        error_server.add_response(r"^reg\s+nonexistent$", 'invalid command name "nonexistent"')
         regs = Registers(error_conn)
 
         with pytest.raises(TargetError, match="Cannot parse register"):
@@ -378,9 +363,7 @@ class TestRegisterErrors:
 
     async def test_write_not_halted(self, error_server, error_conn):
         """write('pc', val) when target is not halted raises TargetNotHaltedError."""
-        error_server.add_response(
-            r"^reg\s+pc\s+0x", "target not halted"
-        )
+        error_server.add_response(r"^reg\s+pc\s+0x", "target not halted")
         regs = Registers(error_conn)
 
         with pytest.raises(TargetNotHaltedError, match="halted"):
@@ -388,9 +371,7 @@ class TestRegisterErrors:
 
     async def test_write_generic_error(self, error_server, error_conn):
         """write() with a non-halted-related error raises TargetError."""
-        error_server.add_response(
-            r"^reg\s+r0\s+0x", "error: register write failed"
-        )
+        error_server.add_response(r"^reg\s+r0\s+0x", "error: register write failed")
         regs = Registers(error_conn)
 
         with pytest.raises(TargetError, match="reg write failed"):
@@ -455,20 +436,17 @@ class TestFlashErrors:
 
     async def test_write_image_error(self, error_server, error_conn):
         """write_image with error from server raises FlashError."""
-        error_server.add_response(
-            r"^flash write_image\s+", "error: flash write failed"
-        )
+        error_server.add_response(r"^flash write_image\s+", "error: flash write failed")
         flash = Flash(error_conn)
 
         with pytest.raises(FlashError, match="flash write_image"):
             from pathlib import Path
+
             await flash.write_image(Path("/tmp/fake_firmware.bin"), verify=False)
 
     async def test_protect_error(self, error_server, error_conn):
         """flash.protect() with error response raises FlashError."""
-        error_server.add_response(
-            r"^flash protect\s+", "error: protection change not supported"
-        )
+        error_server.add_response(r"^flash protect\s+", "error: protection change not supported")
         flash = Flash(error_conn)
 
         with pytest.raises(FlashError, match="flash protect"):
@@ -495,9 +473,7 @@ class TestBreakpointErrors:
 
     async def test_remove_breakpoint_error(self, error_server, error_conn):
         """remove() with error response raises BreakpointError."""
-        error_server.add_response(
-            r"^rbp\s+", "error: no breakpoint at address"
-        )
+        error_server.add_response(r"^rbp\s+", "error: no breakpoint at address")
         bp = BreakpointManager(error_conn)
 
         with pytest.raises(BreakpointError, match="rbp 0x"):
@@ -505,9 +481,7 @@ class TestBreakpointErrors:
 
     async def test_add_watchpoint_error(self, error_server, error_conn):
         """add_watchpoint() with error response raises BreakpointError."""
-        error_server.add_response(
-            r"^wp\s+0x", "error: no free watchpoint comparator"
-        )
+        error_server.add_response(r"^wp\s+0x", "error: no free watchpoint comparator")
         bp = BreakpointManager(error_conn)
 
         with pytest.raises(BreakpointError, match="wp 0x"):
@@ -515,9 +489,7 @@ class TestBreakpointErrors:
 
     async def test_remove_watchpoint_error(self, error_server, error_conn):
         """remove_watchpoint() with error response raises BreakpointError."""
-        error_server.add_response(
-            r"^rwp\s+", "error: no watchpoint at address"
-        )
+        error_server.add_response(r"^rwp\s+", "error: no watchpoint at address")
         bp = BreakpointManager(error_conn)
 
         with pytest.raises(BreakpointError, match="rwp 0x"):

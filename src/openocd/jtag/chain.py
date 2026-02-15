@@ -20,12 +20,12 @@ log = logging.getLogger(__name__)
 # Example line:
 #  0 stm32f1x.cpu        Y        0x3ba00477 0x3ba00477     4 0x01  0x0f
 _CHAIN_ROW_RE = re.compile(
-    r"^\s*\d+\s+"           # index
-    r"(\S+)\s+"             # tap name  (chip.tap)
-    r"([YN])\s+"            # enabled
+    r"^\s*\d+\s+"  # index
+    r"(\S+)\s+"  # tap name  (chip.tap)
+    r"([YN])\s+"  # enabled
     r"(0x[0-9a-fA-F]+)\s+"  # idcode
     r"(0x[0-9a-fA-F]+)\s+"  # expected
-    r"(\d+)",               # ir_length
+    r"(\d+)",  # ir_length
 )
 
 
@@ -92,6 +92,7 @@ def _parse_scan_chain(raw: str) -> list[TAPInfo]:
 # ======================================================================
 # JTAGController — unified facade
 # ======================================================================
+
 
 class JTAGController:
     """High-level async interface to all JTAG operations.
@@ -160,6 +161,7 @@ class JTAGController:
 # ======================================================================
 # SyncJTAGController — blocking wrappers
 # ======================================================================
+
 
 class SyncJTAGController:
     """Synchronous wrapper around :class:`JTAGController`.

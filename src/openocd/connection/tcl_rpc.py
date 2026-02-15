@@ -131,9 +131,7 @@ class TclRpcConnection(Connection):
                     timeout=self._timeout,
                 )
             except TimeoutError as exc:
-                raise OcdTimeoutError(
-                    f"Timed out waiting for response to: {command}"
-                ) from exc
+                raise OcdTimeoutError(f"Timed out waiting for response to: {command}") from exc
 
             response = raw.decode("utf-8", errors="replace")
             log.debug("RX: %s", response[:200])
@@ -209,13 +207,9 @@ class TclRpcConnection(Connection):
         # Read and discard the acknowledgement
         ack_buf = bytearray()
         while True:
-            chunk = await asyncio.wait_for(
-                self._notif_reader.read(4096), timeout=self._timeout
-            )
+            chunk = await asyncio.wait_for(self._notif_reader.read(4096), timeout=self._timeout)
             if not chunk:
-                raise ConnectionError(
-                    "Notification connection closed during setup"
-                )
+                raise ConnectionError("Notification connection closed during setup")
             ack_buf.extend(chunk)
             if ack_buf.find(SEPARATOR) != -1:
                 break

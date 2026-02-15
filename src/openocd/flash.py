@@ -168,12 +168,7 @@ class Flash:
             # Read the file back through TCL to handle remote OpenOCD instances.
             # Use ocd_find + binary read if available, otherwise fall back to
             # reading the local file.
-            tcl_read = (
-                f"set fp [open {tmp_path} rb]; "
-                f"set data [read $fp]; "
-                f"close $fp; "
-                f"set data"
-            )
+            tcl_read = f"set fp [open {tmp_path} rb]; set data [read $fp]; close $fp; set data"
             try:
                 raw = await self._conn.send(tcl_read)
                 # TCL returns binary as string; try base64 approach if garbled
@@ -342,6 +337,7 @@ class Flash:
 # ======================================================================
 # Sync wrapper
 # ======================================================================
+
 
 class SyncFlash:
     """Synchronous wrapper around Flash for use outside async contexts."""

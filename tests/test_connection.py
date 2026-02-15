@@ -1,4 +1,5 @@
 """Tests for the TclRpcConnection class."""
+
 from __future__ import annotations
 
 import asyncio
@@ -63,6 +64,7 @@ async def test_send_before_connect_raises():
 
 async def test_timeout_on_hung_server():
     """A server that never sends \\x1a should trigger a TimeoutError."""
+
     # Start a server that accepts connections but never responds
     async def _hang(reader, writer):
         # Read the command but never reply

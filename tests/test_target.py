@@ -1,4 +1,5 @@
 """Tests for the Target subsystem."""
+
 from __future__ import annotations
 
 import pytest

@@ -151,9 +151,7 @@ class Memory:
             hex_str = hex_str.ljust(49)
 
             # ASCII portion
-            ascii_str = "".join(
-                chr(b) if 0x20 <= b < 0x7F else "." for b in chunk
-            )
+            ascii_str = "".join(chr(b) if 0x20 <= b < 0x7F else "." for b in chunk)
 
             lines.append(f"{line_addr:08X}: {hex_str} |{ascii_str}|")
 
@@ -179,9 +177,7 @@ class Memory:
         try:
             return [int(t, 16) for t in tokens]
         except ValueError as exc:
-            raise TargetError(
-                f"Cannot parse read_memory response: {resp!r}"
-            ) from exc
+            raise TargetError(f"Cannot parse read_memory response: {resp!r}") from exc
 
     async def _write(self, addr: int, width: int, values: int | list[int]) -> None:
         """Write values of *width* bits using the TCL ``write_memory`` API.

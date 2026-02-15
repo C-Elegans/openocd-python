@@ -1,4 +1,5 @@
 """Tests for the Memory subsystem."""
+
 from __future__ import annotations
 
 

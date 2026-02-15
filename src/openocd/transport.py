@@ -125,6 +125,7 @@ class Transport:
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _parse_speed(response: str) -> int | None:
     """Extract a numeric kHz value from an adapter speed response.
 
