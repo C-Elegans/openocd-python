@@ -39,5 +39,9 @@ class SVDError(OpenOCDError):
     """SVD file not found, failed to parse, or lookup error."""
 
 
+class SWDError(OpenOCDError):
+    """Raised when an SWD/DAP operation fails."""
+
+
 class ProcessError(OpenOCDError):
     """OpenOCD subprocess failed to start or exited unexpectedly."""

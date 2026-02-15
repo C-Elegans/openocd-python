@@ -7,6 +7,7 @@ An asyncio TCP server that speaks the OpenOCD TCL RPC framing protocol:
 Supports exact-match and regex-based command routing with pre-loaded
 responses that mirror real OpenOCD output.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -58,8 +59,7 @@ REG_ALL_RESPONSE = """\
 READ_MEMORY_RESPONSE = "20005000 080001a1 080001ab 080001ad"
 
 FLASH_BANKS_RESPONSE = (
-    "#0 : stm32f1x.flash (stm32f1x) at 0x08000000,"
-    " size 0x00020000, buswidth 0, chipwidth 0"
+    "#0 : stm32f1x.flash (stm32f1x) at 0x08000000, size 0x00020000, buswidth 0, chipwidth 0"
 )
 
 SCAN_CHAIN_RESPONSE = """\
@@ -82,6 +82,26 @@ TRANSPORT_SELECT_RESPONSE = "swd"
 TRANSPORT_LIST_RESPONSE = "jtag swd"
 ADAPTER_SPEED_RESPONSE = "4000"
 
+# -- SWD/DAP ---------------------------------------------------------------
+DAP_NAMES_RESPONSE = "stm32f1x.dap"
+
+DAP_INFO_RESPONSE = """\
+AP # 0
+        AP ID register 0x04770031
+                Type is MEM-AP AHB3
+        MEM-AP BASE 0xe00ff003
+                Valid ROM table present
+                Component base address 0xe00ff000
+                Peripheral ID 0x04c0010471
+                Designer is 0x4bb, ST Microelectronics
+DPIDR: 0x2ba01477"""
+
+DPREG_0_RESPONSE = "0x2ba01477"
+DPREG_24_RESPONSE = "0x00000477"
+APREG_0_FC_RESPONSE = "0x04770031"
+APREG_0_F8_RESPONSE = "0xe00ff003"
+APREG_1_FC_RESPONSE = "0x00000000"
+
 
 def _build_default_responses() -> list[tuple[re.Pattern[str], str | Callable[[str], str]]]:
     """Build the default command-to-response routing table.
@@ -97,7 +117,6 @@ def _build_default_responses() -> list[tuple[re.Pattern[str], str | Callable[[st
         (re.compile(r"^step"), ""),
         (re.compile(r"^reset\s+"), ""),
         (re.compile(r"^wait_halt"), ""),
-
         # individual register reads (must come before bare "reg")
         (re.compile(r"^reg\s+pc$"), REG_PC_RESPONSE),
         (re.compile(r"^reg\s+sp$"), REG_SP_RESPONSE),
@@ -107,24 +126,30 @@ def _build_default_responses() -> list[tuple[re.Pattern[str], str | Callable[[st
         (re.compile(r"^reg\s+\S+\s+0x"), ""),
         # bare "reg" -> full listing
         (re.compile(r"^reg$"), REG_ALL_RESPONSE),
-
         # memory
         (re.compile(r"^read_memory\s+0x8000000\s+32\s+4$"), READ_MEMORY_RESPONSE),
         # generic read_memory -- return zeros for widths/counts we haven't mapped
         (re.compile(r"^read_memory\s+"), _generic_read_memory),
         (re.compile(r"^write_memory\s+"), ""),
-
         # flash
         (re.compile(r"^flash banks$"), FLASH_BANKS_RESPONSE),
         (re.compile(r"^flash\s+"), ""),
-
+        # SWD/DAP
+        (re.compile(r"^dap names$"), DAP_NAMES_RESPONSE),
+        (re.compile(r"^stm32f1x\.dap info$"), DAP_INFO_RESPONSE),
+        (re.compile(r"^stm32f1x\.dap dpreg 0x0$"), DPREG_0_RESPONSE),
+        (re.compile(r"^stm32f1x\.dap dpreg 0x24$"), DPREG_24_RESPONSE),
+        (re.compile(r"^stm32f1x\.dap dpreg 0x0 0x"), ""),
+        (re.compile(r"^stm32f1x\.dap apreg 0 0xfc$"), APREG_0_FC_RESPONSE),
+        (re.compile(r"^stm32f1x\.dap apreg 0 0xf8$"), APREG_0_F8_RESPONSE),
+        (re.compile(r"^stm32f1x\.dap apreg 1 0xfc$"), APREG_1_FC_RESPONSE),
+        (re.compile(r"^stm32f1x\.dap apreg 0 0x0 0x"), ""),
         # JTAG
         (re.compile(r"^scan_chain$"), SCAN_CHAIN_RESPONSE),
         (re.compile(r"^irscan\s+"), "0x01"),
         (re.compile(r"^drscan\s+"), "0xDEADBEEF"),
         (re.compile(r"^runtest\s+"), ""),
         (re.compile(r"^pathmove\s+"), ""),
-
         # breakpoints
         (re.compile(r"^bp\s+0x"), ""),
         (re.compile(r"^bp$"), BP_LIST_RESPONSE),
@@ -132,14 +157,12 @@ def _build_default_responses() -> list[tuple[re.Pattern[str], str | Callable[[st
         (re.compile(r"^wp\s+0x"), ""),
         (re.compile(r"^wp$"), ""),
         (re.compile(r"^rwp\s+"), ""),
-
         # transport / adapter
         (re.compile(r"^transport\s+select$"), TRANSPORT_SELECT_RESPONSE),
         (re.compile(r"^transport\s+list$"), TRANSPORT_LIST_RESPONSE),
         (re.compile(r"^adapter\s+speed$"), ADAPTER_SPEED_RESPONSE),
         (re.compile(r"^adapter\s+speed\s+\d+"), ADAPTER_SPEED_RESPONSE),
         (re.compile(r"^adapter\s+name$"), "cmsis-dap"),
-
         # RTT
         (re.compile(r"^rtt\s+channels$"), RTT_CHANNELS_RESPONSE),
         (re.compile(r"^rtt\s+setup\s+"), ""),
@@ -147,7 +170,6 @@ def _build_default_responses() -> list[tuple[re.Pattern[str], str | Callable[[st
         (re.compile(r"^rtt\s+stop$"), ""),
         (re.compile(r"^rtt\s+channelread\s+"), "hello from target"),
         (re.compile(r"^rtt\s+channelwrite\s+"), ""),
-
         # notifications
         (re.compile(r"^tcl_notifications\s+"), ""),
     ]
@@ -201,9 +223,7 @@ class MockOpenOCDServer:
         self._routes.insert(0, (re.compile(pattern), response))
 
     async def start(self) -> None:
-        self._server = await asyncio.start_server(
-            self._handle_client, self._host, self._port
-        )
+        self._server = await asyncio.start_server(self._handle_client, self._host, self._port)
         await self._server.start_serving()
 
     async def stop(self) -> None:

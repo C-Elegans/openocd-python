@@ -7,14 +7,17 @@ from openocd.errors import (
     OpenOCDError,
     ProcessError,
     SVDError,
+    SWDError,
     TargetError,
     TargetNotHaltedError,
     TimeoutError,
 )
 from openocd.session import Session, SyncSession
 from openocd.types import (
+    APInfo,
     BitField,
     Breakpoint,
+    DAPInfo,
     DecodedRegister,
     FlashBank,
     FlashSector,
@@ -32,8 +35,10 @@ __all__ = [
     "Session",
     "SyncSession",
     # Types
+    "APInfo",
     "BitField",
     "Breakpoint",
+    "DAPInfo",
     "DecodedRegister",
     "FlashBank",
     "FlashSector",
@@ -51,6 +56,7 @@ __all__ = [
     "OpenOCDError",
     "ProcessError",
     "SVDError",
+    "SWDError",
     "TargetError",
     "TargetNotHaltedError",
     "TimeoutError",

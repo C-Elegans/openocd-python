@@ -10,6 +10,7 @@ from typing import Literal
 # Target
 # ---------------------------------------------------------------------------
 
+
 @dataclass(frozen=True)
 class TargetState:
     """Snapshot of target execution state."""
@@ -22,6 +23,7 @@ class TargetState:
 # ---------------------------------------------------------------------------
 # Registers
 # ---------------------------------------------------------------------------
+
 
 @dataclass(frozen=True)
 class Register:
@@ -37,6 +39,7 @@ class Register:
 # ---------------------------------------------------------------------------
 # Flash
 # ---------------------------------------------------------------------------
+
 
 @dataclass(frozen=True)
 class FlashSector:
@@ -65,6 +68,7 @@ class FlashBank:
 # ---------------------------------------------------------------------------
 # JTAG
 # ---------------------------------------------------------------------------
+
 
 @dataclass(frozen=True)
 class TAPInfo:
@@ -103,6 +107,7 @@ class JTAGState(str, Enum):
 # Memory
 # ---------------------------------------------------------------------------
 
+
 @dataclass(frozen=True)
 class MemoryRegion:
     """A chunk of memory read from the target."""
@@ -115,6 +120,7 @@ class MemoryRegion:
 # ---------------------------------------------------------------------------
 # SVD
 # ---------------------------------------------------------------------------
+
 
 @dataclass(frozen=True)
 class BitField:
@@ -150,6 +156,7 @@ class DecodedRegister:
 # Breakpoints
 # ---------------------------------------------------------------------------
 
+
 @dataclass(frozen=True)
 class Breakpoint:
     """An active breakpoint."""
@@ -175,6 +182,7 @@ class Watchpoint:
 # RTT
 # ---------------------------------------------------------------------------
 
+
 @dataclass(frozen=True)
 class RTTChannel:
     """An RTT channel descriptor."""
@@ -183,3 +191,28 @@ class RTTChannel:
     name: str
     size: int
     direction: Literal["up", "down"]
+
+
+# ---------------------------------------------------------------------------
+# SWD / DAP
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class DAPInfo:
+    """Debug Access Port information returned by ``dap info``."""
+
+    name: str  # DAP instance name (e.g. "stm32f1x.dap")
+    dpidr: int  # DP ID Register value
+    ap_count: int  # Number of access ports discovered
+    raw_info: str  # Full ``dap info`` output for detailed parsing
+
+
+@dataclass(frozen=True)
+class APInfo:
+    """Access Port descriptor discovered during AP enumeration."""
+
+    index: int  # AP number (0, 1, 2...)
+    idr: int  # AP ID Register (from apreg <n> 0xfc)
+    base: int  # ROM table base address (from apreg <n> 0xf8)
+    ap_type: str  # "MEM-AP", "JTAG-AP", "CTRL-AP", or "unknown"

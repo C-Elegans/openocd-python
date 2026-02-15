@@ -23,6 +23,7 @@ if TYPE_CHECKING:
     from openocd.registers import Registers, SyncRegisters
     from openocd.rtt import RTTManager
     from openocd.svd import SVDManager, SyncSVDManager
+    from openocd.swd import SWDController, SyncSWDController
     from openocd.target import SyncTarget, Target
     from openocd.transport import Transport
 
@@ -40,6 +41,7 @@ class Session:
         self._registers: Registers | None = None
         self._flash: Flash | None = None
         self._jtag: JTAGController | None = None
+        self._swd: SWDController | None = None
         self._breakpoints: BreakpointManager | None = None
         self._rtt: RTTManager | None = None
         self._svd: SVDManager | None = None
@@ -145,6 +147,7 @@ class Session:
     def target(self) -> Target:
         if self._target is None:
             from openocd.target import Target
+
             self._target = Target(self._conn)
         return self._target
 
@@ -152,6 +155,7 @@ class Session:
     def memory(self) -> Memory:
         if self._memory is None:
             from openocd.memory import Memory
+
             self._memory = Memory(self._conn)
         return self._memory
 
@@ -159,6 +163,7 @@ class Session:
     def registers(self) -> Registers:
         if self._registers is None:
             from openocd.registers import Registers
+
             self._registers = Registers(self._conn)
         return self._registers
 
@@ -166,6 +171,7 @@ class Session:
     def flash(self) -> Flash:
         if self._flash is None:
             from openocd.flash import Flash
+
             self._flash = Flash(self._conn)
         return self._flash
 
@@ -173,13 +179,23 @@ class Session:
     def jtag(self) -> JTAGController:
         if self._jtag is None:
             from openocd.jtag import JTAGController
+
             self._jtag = JTAGController(self._conn)
         return self._jtag
+
+    @property
+    def swd(self) -> SWDController:
+        if self._swd is None:
+            from openocd.swd import SWDController
+
+            self._swd = SWDController(self._conn)
+        return self._swd
 
     @property
     def breakpoints(self) -> BreakpointManager:
         if self._breakpoints is None:
             from openocd.breakpoints import BreakpointManager
+
             self._breakpoints = BreakpointManager(self._conn)
         return self._breakpoints
 
@@ -187,6 +203,7 @@ class Session:
     def rtt(self) -> RTTManager:
         if self._rtt is None:
             from openocd.rtt import RTTManager
+
             self._rtt = RTTManager(self._conn)
         return self._rtt
 
@@ -194,6 +211,7 @@ class Session:
     def svd(self) -> SVDManager:
         if self._svd is None:
             from openocd.svd import SVDManager
+
             self._svd = SVDManager(self._conn, self.memory)
         return self._svd
 
@@ -201,6 +219,7 @@ class Session:
     def transport(self) -> Transport:
         if self._transport is None:
             from openocd.transport import Transport
+
             self._transport = Transport(self._conn)
         return self._transport
 
@@ -210,22 +229,27 @@ class Session:
 
     def on_halt(self, callback: Callable[[str], None]) -> None:
         """Register a callback for target halt events."""
+
         def _filter(msg: str) -> None:
             if "halted" in msg.lower():
                 callback(msg)
+
         self._conn.on_notification(_filter)
 
     def on_reset(self, callback: Callable[[str], None]) -> None:
         """Register a callback for target reset events."""
+
         def _filter(msg: str) -> None:
             if "reset" in msg.lower():
                 callback(msg)
+
         self._conn.on_notification(_filter)
 
 
 # ======================================================================
 # Sync wrapper
 # ======================================================================
+
 
 class SyncSession:
     """Wraps an async Session for synchronous use."""
@@ -238,6 +262,7 @@ class SyncSession:
         self._registers: SyncRegisters | None = None
         self._flash: SyncFlash | None = None
         self._jtag: SyncJTAGController | None = None
+        self._swd: SyncSWDController | None = None
         self._breakpoints: SyncBreakpointManager | None = None
         self._svd: SyncSVDManager | None = None
 
@@ -254,6 +279,7 @@ class SyncSession:
     def target(self) -> SyncTarget:
         if self._target is None:
             from openocd.target import SyncTarget
+
             self._target = SyncTarget(self._session.target, self._loop)
         return self._target
 
@@ -261,6 +287,7 @@ class SyncSession:
     def memory(self) -> SyncMemory:
         if self._memory is None:
             from openocd.memory import SyncMemory
+
             self._memory = SyncMemory(self._session.memory, self._loop)
         return self._memory
 
@@ -268,6 +295,7 @@ class SyncSession:
     def registers(self) -> SyncRegisters:
         if self._registers is None:
             from openocd.registers import SyncRegisters
+
             self._registers = SyncRegisters(self._session.registers, self._loop)
         return self._registers
 
@@ -275,6 +303,7 @@ class SyncSession:
     def flash(self) -> SyncFlash:
         if self._flash is None:
             from openocd.flash import SyncFlash
+
             self._flash = SyncFlash(self._session.flash, self._loop)
         return self._flash
 
@@ -282,13 +311,23 @@ class SyncSession:
     def jtag(self) -> SyncJTAGController:
         if self._jtag is None:
             from openocd.jtag import SyncJTAGController
+
             self._jtag = SyncJTAGController(self._session.jtag, self._loop)
         return self._jtag
+
+    @property
+    def swd(self) -> SyncSWDController:
+        if self._swd is None:
+            from openocd.swd import SyncSWDController
+
+            self._swd = SyncSWDController(self._session.swd, self._loop)
+        return self._swd
 
     @property
     def breakpoints(self) -> SyncBreakpointManager:
         if self._breakpoints is None:
             from openocd.breakpoints import SyncBreakpointManager
+
             self._breakpoints = SyncBreakpointManager(self._session.breakpoints, self._loop)
         return self._breakpoints
 
@@ -296,6 +335,7 @@ class SyncSession:
     def svd(self) -> SyncSVDManager:
         if self._svd is None:
             from openocd.svd import SyncSVDManager
+
             self._svd = SyncSVDManager(self._session.svd, self._loop)
         return self._svd
 
@@ -303,6 +343,7 @@ class SyncSession:
 # ======================================================================
 # Helpers
 # ======================================================================
+
 
 def _get_or_create_loop() -> asyncio.AbstractEventLoop:
     """Get or create an event loop for synchronous usage.

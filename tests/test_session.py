@@ -1,4 +1,5 @@
 """Tests for the Session class."""
+
 from __future__ import annotations
 
 import pytest
@@ -11,6 +12,7 @@ from openocd.registers import Registers
 from openocd.rtt import RTTManager
 from openocd.session import Session
 from openocd.svd import SVDManager
+from openocd.swd import SWDController
 from openocd.target import Target
 from openocd.transport import Transport
 
@@ -38,6 +40,7 @@ async def test_context_manager(mock_ocd):
     # After exiting the context, the connection is closed.
     # Attempting to send should raise.
     from openocd.errors import ConnectionError
+
     with pytest.raises(ConnectionError):
         await sess.command("targets")
 
@@ -65,6 +68,11 @@ async def test_subsystem_flash_type(session):
 async def test_subsystem_jtag_type(session):
     """session.jtag should return a JTAGController instance."""
     assert isinstance(session.jtag, JTAGController)
+
+
+async def test_subsystem_swd_type(session):
+    """session.swd should return an SWDController instance."""
+    assert isinstance(session.swd, SWDController)
 
 
 async def test_subsystem_breakpoints_type(session):
