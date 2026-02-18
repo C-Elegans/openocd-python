@@ -68,8 +68,9 @@ SCAN_CHAIN_RESPONSE = """\
  0 stm32f1x.cpu        Y        0x3ba00477 0x3ba00477     4 0x01  0x0f"""
 
 BP_LIST_RESPONSE = """\
-Breakpoint(IVA): 0x08001234, 0x2, 1
-Breakpoint(IVA): 0x08001300, 0x2, 0"""
+Breakpoint(IVA): 0x08001234, 0x2, 0
+IVA breakpoint: 0x08001300, 0x2, 0x03
+Breakpoint(IVA): 0x08001400, 0x4, 1"""
 
 RTT_CHANNELS_RESPONSE = """\
 Up-channels:

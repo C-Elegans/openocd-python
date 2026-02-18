@@ -27,10 +27,15 @@ class BreakpointError(OpenOCDError):
 # Parsers
 # ---------------------------------------------------------------------------
 
-# Breakpoint(IVA): 0x08001234, 0x2, 1   (hw=1) or 0 (sw)
+# OpenOCD breakpoint listing uses two format variants (even within a single
+# session) depending on breakpoint type:
+#   HW (FPB):  Breakpoint(IVA): 0x08000000, 0x2, 0     (third = comparator idx)
+#   SW (patch): IVA breakpoint: 0x08000100, 0x2, 0x03   (third = bp number)
+# The format variant itself indicates hw vs sw; the third field is NOT a type flag.
 _BP_RE = re.compile(
-    r"Breakpoint\([^)]*\):\s*(?P<addr>0x[0-9a-fA-F]+),\s*"
-    r"(?P<len>0x[0-9a-fA-F]+),\s*(?P<hw>\d+)"
+    r"(?:(?P<old>Breakpoint\([^)]*\))|(?:(?:IVA|CONTEXT)\s+breakpoint)):\s*"
+    r"(?P<addr>0x[0-9a-fA-F]+),\s*"
+    r"(?P<len>0x[0-9a-fA-F]+),\s*(?P<num>0x[0-9a-fA-F]+|\d+)"
 )
 
 # Watchpoint output varies across OpenOCD versions. Common formats:
@@ -57,11 +62,14 @@ def _parse_breakpoint_list(text: str) -> list[Breakpoint]:
     """Parse the output of ``bp`` (no arguments) into Breakpoint objects."""
     breakpoints: list[Breakpoint] = []
     for idx, m in enumerate(_BP_RE.finditer(text)):
-        hw_flag = int(m.group("hw"))
+        # The "old" named group matches only for the Breakpoint(...) format,
+        # which OpenOCD uses for hardware (FPB) breakpoints. The bare
+        # "IVA breakpoint:" format is used for software (patched) breakpoints.
+        is_hw = m.group("old") is not None
         breakpoints.append(
             Breakpoint(
                 number=idx,
-                type="hw" if hw_flag else "sw",
+                type="hw" if is_hw else "sw",
                 address=int(m.group("addr"), 16),
                 length=int(m.group("len"), 16),
                 enabled=True,
