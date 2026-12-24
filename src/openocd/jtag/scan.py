@@ -12,7 +12,6 @@ async def irscan(conn: Connection, tap: str, instruction: int) -> int:
     Returns the value shifted out of the IR during the operation.
     """
     cmd = f"irscan {tap} 0x{instruction:x}"
-    print(cmd)
     resp = await conn.send(cmd)
     _check_error(resp, "irscan")
     # OpenOCD returns the shifted-out value as a hex string
@@ -48,9 +47,7 @@ async def drscan(conn: Connection, tap: str, bits: int, value: int) -> int:
         value >>= 32
 
     cmd = f"drscan {tap} " + " ".join(cmd_chunks)
-    print(cmd)
     resp = await conn.send(cmd)
-    print(f"drscan response: {resp}")
     _check_error(resp, "drscan")
     cleaned = resp.strip()
     if not cleaned:
