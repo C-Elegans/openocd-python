@@ -36,10 +36,12 @@ async def drscan(conn: Connection, tap: str, bits: int, value: int) -> int:
     Returns the value shifted out of the DR.
     """
     cmd_chunks = []
+    bit_widths = []
     while True:
         bit_width = min(32, bits)
         value_chunk = value & 0xffffffff
         cmd_chunks.extend([str(bit_width), f"0x{value_chunk:x}"])
+        bit_widths.append(bit_width)
         if bits <= 32:
             break
         bits -= 32
@@ -54,7 +56,14 @@ async def drscan(conn: Connection, tap: str, bits: int, value: int) -> int:
     if not cleaned:
         return 0
     try:
-        return int(cleaned, 16)
+        resp_chunks = cleaned.split(" ")
+        result = 0
+        shift = 0
+        for (chunk, width) in zip(resp_chunks, bit_widths):
+            result |= int(chunk, 16) << shift
+            shift += width
+            
+        return result
     except ValueError:
         return 0
 
